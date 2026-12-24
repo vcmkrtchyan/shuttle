@@ -2,7 +2,7 @@
 
 # Shuttle
 
-A simple desktop SSH client for Windows, macOS and Linux, built with Rust. One window for your servers, their terminals and their files.
+A simple desktop SSH client for Windows and Linux, built with Rust. One window for your servers, their terminals and their files.
 
 **[Download the latest version](https://github.com/vcmkrtchyan/shuttle/releases/latest)**
 

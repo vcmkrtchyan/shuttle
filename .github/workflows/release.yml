@@ -84,25 +84,3 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Shuttle $VERSION" --notes-file packaging/release-notes.txt
-
-  # Macs can be scarce, so the release does not wait for one: this adds the
-  # macOS download afterwards. If no Mac was free, re-run this job.
-  macos:
-    needs: release
-    runs-on: macos-latest
-    permissions:
-      contents: write
-    env:
-      CARGO_PROFILE_DEV_DEBUG: 0
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-    steps:
-      - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --locked --bin shuttle --features gui-test
-      - run: cargo build --release --locked --bin shuttle --target aarch64-apple-darwin --target x86_64-apple-darwin
-      - run: packaging/macos.sh "$VERSION"
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "v$VERSION" dist/*.dmg --clobber

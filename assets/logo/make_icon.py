@@ -1,4 +1,4 @@
-"""Builds app.ico (16-256 px), app-256.png and the Mac's app.icns from the terminal logo."""
+"""Builds app.ico (16-256 px) and app-256.png from the terminal logo."""
 import sys
 from PIL import Image, ImageDraw
 # One blue that shows on both a light taskbar and a dark desktop; no background.
@@ -32,16 +32,12 @@ def render(n):
 ims = {n: render(n) for n in SPEC}
 ims[256].save("app-256.png")
 ims[256].save("app.ico", sizes=[(n, n) for n in SPEC], append_images=[ims[n] for n in SPEC if n != 256])
-for n in (512, 1024):
-    SPEC[n] = tuple(v * n // 256 for v in SPEC[256])
-    ims[n] = render(n)
-ims[1024].save("app.icns", append_images=[ims[n] for n in (32, 64, 128, 256, 512)])
 if len(sys.argv) > 1:
     ico = Image.open("app.ico"); print(sorted(ico.info["sizes"]))
     p = Image.new("RGBA", (1100, 640), "#f3f3f3"); p.paste("#202020", (0, 320, 1100, 640))
     for y in (10, 330):
         x = 10
-        for n in [n for n in SPEC if n <= 256]:
+        for n in SPEC:
             i = ico.ico.getimage((n, n)).convert("RGBA")
             assert i.tobytes() == ims[n].tobytes(), n
             p.alpha_composite(i, (x, y)); x += n + 12
