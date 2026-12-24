@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Shuttle
+Comment=A simple desktop SSH client
+Exec=shuttle
+Icon=shuttle
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=ssh;sftp;terminal;
+StartupWMClass=shuttle

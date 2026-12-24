@@ -1,0 +1,95 @@
+name: Release
+
+# Every push or merge to master is tested, built and released.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+env:
+  VERSION: 0.1.${{ github.run_number }}
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os == 'Linux'
+        run: packaging/linux-deps.sh
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --bin shuttle --features gui-test
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os == 'Linux'
+        run: packaging/linux-deps.sh
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          # No separate Visual C++ runtime to install.
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --release --locked --bin shuttle
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          & $iscc "/DVersion=$env:VERSION" packaging\windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item target\release\shuttle.exe "dist\Shuttle-$env:VERSION-windows-x64-portable.exe"
+
+      - name: Build for Linux
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release --locked --bin shuttle
+          packaging/linux.sh "$VERSION"
+
+      - name: Build for macOS
+        if: runner.os == 'macOS'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo build --release --locked --bin shuttle --target aarch64-apple-darwin --target x86_64-apple-darwin
+          packaging/macos.sh "$VERSION"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Shuttle $VERSION" --notes-file packaging/release-notes.txt

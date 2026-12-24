@@ -1,0 +1,30 @@
+[package]
+name = "shuttle"
+version = "0.1.0"
+edition = "2024"
+description = "A simple desktop SSH client built with Rust"
+repository = "https://github.com/vcmkrtchyan/shuttle"
+publish = false
+
+[features]
+# Test builds only: shows the password field unmasked so UI automation can fill it.
+gui-test = []
+
+[dependencies]
+alacritty_terminal = "0.26.0"
+gpui-kit = "1.0.0"
+notify = "9.0.1"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+russh = "0.66.2"
+russh-sftp = "4.0.0"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "net", "sync", "time", "macros", "io-util", "fs"] }
+zeroize = "1.9.2"
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3.0.12"
+
+[dev-dependencies]
+gpui-kit = { version = "1.0.0", features = ["test-support"] }
+portable-pty = "0.9.0"
+rand = "0.10"
+tokio = { version = "1.54.2", features = ["process"] }

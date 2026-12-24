@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">
+  <title id="title">Terminal</title>
+  <rect x="21" y="31" width="214" height="194" rx="11"/>
+  <path d="M64 92l37 36-37 36"/>
+  <path d="M123 177h69"/>
+</svg>
