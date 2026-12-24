@@ -8,7 +8,6 @@ root=$work/debian/shuttle
 install -Dm755 target/release/shuttle "$root/usr/bin/shuttle"
 install -Dm644 packaging/shuttle.desktop "$root/usr/share/applications/shuttle.desktop"
 install -Dm644 assets/logo/app-256.png "$root/usr/share/icons/hicolor/256x256/apps/shuttle.png"
-install -Dm644 assets/logo/logo.svg "$root/usr/share/icons/hicolor/scalable/apps/shuttle.svg"
 install -Dm644 assets/fonts/OFL.txt "$root/usr/share/doc/shuttle/OFL.txt"
 
 # The libraries the program links to; the graphics ones are loaded at run time.
