@@ -1,7 +1,7 @@
 | System | Download |
 | --- | --- |
 | Windows 10 and 11 | `windows-x64-setup.exe`, or `windows-x64-portable.exe` to run it without installing |
-| macOS 11 and later | `macos-universal.dmg` (Apple silicon and Intel) |
+| macOS 11 and later | `macos-universal.dmg` (Apple silicon and Intel), added a little after the others |
 | Ubuntu, Debian | `linux-x64.deb` |
 | Other Linux | `linux-x64.tar.gz` |
 
